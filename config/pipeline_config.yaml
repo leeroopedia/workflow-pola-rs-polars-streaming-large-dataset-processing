@@ -1,0 +1,36 @@
+# Streaming Pipeline Configuration
+#
+# This config file defines a sample streaming data processing pipeline.
+# Use with: python scripts/run_pipeline.py --config config/pipeline_config.yaml
+
+source:
+  path: "data/sales.parquet"
+  format: "parquet"
+
+steps:
+  - operation: filter
+    column: price
+    min: 10.0
+
+  - operation: group_by
+    by:
+      - category
+      - region
+    aggregations:
+      - column: quantity
+        function: sum
+        alias: total_quantity
+      - column: price
+        function: mean
+        alias: avg_price
+      - column: id
+        function: count
+        alias: order_count
+
+  - operation: sort
+    by: total_quantity
+    descending: true
+
+output:
+  path: "output/aggregated_sales.parquet"
+  sink: false
